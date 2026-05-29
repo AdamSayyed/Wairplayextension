@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap");
+
+    :root {
+      --bg-deep: #0a0a1a;
+      --glass-bg: rgba(255, 255, 255, 0.04);
+      --glass-bg-hover: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00d4ff;
+      --accent-blue: #4a7dff;
+      --accent-purple: #a855f7;
+      --accent-gradient: linear-gradient(135deg, #00d4ff, #4a7dff, #a855f7);
+      --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.3);
+      --text-primary: #f0f0f5;
+      --text-secondary: rgba(240, 240, 245, 0.6);
+      --text-muted: rgba(240, 240, 245, 0.35);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      width: 380px;
+      min-height: 480px;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+      z-index: 0;
+    }
+
+    .popup {
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header .logo { font-size: 1.5rem; }
+
+    .header h1 {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* --- Inline Rename Badge --- */
+    .my-device-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 100px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      max-width: 180px;
+      transition: all 0.2s ease;
+    }
+
+    .my-device-badge:hover {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .my-device-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    .my-device-name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .my-device-input {
+      display: none;
+      background: transparent;
+      border: none;
+      color: var(--success);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      outline: none;
+      width: 120px;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      align-self: flex-start;
+    }
+
+    .status-badge--waiting {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      color: var(--warning);
+    }
+
+    .status-badge--connected {
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      color: var(--success);
+    }
+
+    .status-badge--transferring {
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      color: var(--accent-cyan);
+    }
+
+    .status-badge--complete {
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--success);
+    }
+
+    .status-badge--error {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      color: var(--error);
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      position: relative;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    /* --- Discovery Card --- */
+    .discovery-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .device-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .device-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .device-item:hover {
+      background: rgba(0, 212, 255, 0.06);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .device-item .device-icon {
+      font-size: 1.4rem;
+    }
+
+    .device-item .device-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .device-item .device-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-item .device-action-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .empty-devices {
+      text-align: center;
+      padding: 24px 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .empty-devices strong {
+      color: var(--accent-cyan);
+    }
+
+    /* --- Transfer Card --- */
+    .transfer-card {
+      text-align: center;
+    }
+
+    .file-info-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .file-info-row .fi-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .file-info-row .fi-details { flex: 1; min-width: 0; }
+    .file-info-row .fi-name {
+      font-weight: 600; font-size: 0.88rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .file-info-row .fi-size {
+      color: var(--text-secondary); font-size: 0.75rem; margin-top: 2px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%; height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-gradient);
+      border-radius: 100px;
+      transition: width 0.3s ease-out;
+      width: 0%;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .btn-cancel {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+      background: rgba(248, 113, 113, 0.25);
+    }
+
+    /* --- History --- */
+    .history-section { display: flex; flex-direction: column; gap: 8px; }
+    .history-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .history-list { list-style: none; max-height: 120px; overflow-y: auto; }
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item .hi-icon { font-size: 0.9rem; }
+    .history-item .hi-name {
+      flex: 1; font-size: 0.82rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .history-item .hi-size {
+      color: var(--text-muted); font-size: 0.72rem; flex-shrink: 0;
+    }
+
+    .empty-history {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 12px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="popup">
+
+    <!-- Header Row -->
+    <div class="header-row">
+      <div class="header">
+        <span class="logo">✈</span>
+        <h1>WairPlay</h1>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <!-- Inline editable badge -->
+        <div class="my-device-badge" id="myDeviceBadge" title="Click to rename device">
+          <span class="my-device-dot"></span>
+          <span class="my-device-name-text" id="myDeviceName">Extension</span>
+          <input type="text" class="my-device-input" id="myDeviceInput" maxlength="20">
+        </div>
+        <!-- Settings Gear -->
+        <button id="settingsBtn" style="background: transparent; border: none; font-size: 1.1rem; color: var(--text-secondary); cursor: pointer; padding: 4px; transition: color 0.2s; display: flex; align-items: center;" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Connection Settings Panel -->
+    <div id="settingsPanel" class="glass-card hidden" style="margin-bottom: 4px; border-color: rgba(0, 212, 255, 0.2); padding: 12px 16px;">
+      <div style="font-size: 0.82rem; font-weight: 600; color: var(--accent-cyan); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+        <span>Settings</span>
+        <span id="closeSettingsBtn" style="cursor: pointer; opacity: 0.6; font-size: 0.8rem;">✕</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Device Name Input -->
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.7rem; color: var(--text-secondary);">Device Name</label>
+          <input type="text" id="deviceNameInput" maxlength="20" placeholder="My Device" style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--text-primary); padding: 6px 10px; font-size: 0.78rem; outline: none; font-family: inherit;">
+        </div>
+        <!-- Server URL Input -->
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.7rem; color: var(--text-secondary);">WairPlay Server URL</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="serverUrlInput" placeholder="https://wairplay.onrender.com" style="flex: 1; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--text-primary); padding: 6px 10px; font-size: 0.78rem; outline: none; font-family: monospace;">
+            <button id="saveSettingsBtn" style="background: var(--accent-gradient); border: none; border-radius: var(--radius-sm); color: #fff; padding: 6px 12px; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: opacity 0.2s;">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Warning Banner -->
+    <div id="tabWarningBanner" class="glass-card hidden" style="margin-bottom: 8px; border-color: rgba(251, 191, 36, 0.2); padding: 10px 14px; background: rgba(251, 191, 36, 0.04);">
+      <div style="font-size: 0.75rem; color: var(--warning); line-height: 1.4; display: flex; align-items: flex-start; gap: 8px;">
+        <span style="font-size: 0.9rem; margin-top: -1px;">💡</span>
+        <span>
+          <strong>WairPlay tab is open.</strong> You can close it; the extension is running in the background to handle files.
+        </span>
+      </div>
+    </div>
+
+    <!-- Status Badge -->
+    <div id="statusBadge" class="status-badge status-badge--waiting">
+      <span class="status-dot"></span>
+      <span id="statusText">Starting session...</span>
+    </div>
+
+    <!-- Server Offline Card -->
+    <div id="offlineCard" class="glass-card hidden" style="text-align:center;">
+      <p style="font-size:0.9rem; margin-bottom:8px; color:var(--error);">⚠️ Server offline</p>
+      <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.4;">Unable to connect to WairPlay server.</p>
+      <div style="font-family:monospace; margin-top:10px; padding:6px; background:rgba(255,255,255,0.03); border-radius:4px; font-size:0.75rem; color:var(--accent-cyan);">
+        Check settings or server status.
+      </div>
+    </div>
+
+    <!-- Device Discovery Card -->
+    <div id="discoveryCard" class="glass-card">
+      <div class="discovery-title">Nearby Devices</div>
+      <div class="device-list" id="deviceList">
+        <div class="empty-devices" id="emptyDevices">
+          Scanning network...
+        </div>
+      </div>
+    </div>
+
+    <!-- Transfer Progress Card -->
+    <div id="transferCard" class="glass-card transfer-card hidden">
+      <div class="file-info-row">
+        <div class="fi-icon" id="txFileIcon">📄</div>
+        <div class="fi-details">
+          <div class="fi-name" id="txFileName">—</div>
+          <div class="fi-size" id="txFileSize">—</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="txProgress"></div>
+      </div>
+      <div class="progress-stats">
+        <span id="txPercent">0%</span>
+        <button class="btn-cancel" id="btnCancel">Cancel</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section" id="historySection">
+      <div class="history-title">Transfer History</div>
+      <ul class="history-list" id="historyList">
+        <li class="empty-history" id="emptyHistory">No files transferred yet</li>
+      </ul>
+    </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" multiple style="display:none;">
+
+    <div class="footer">WairPlay is scanning devices on the same network</div>
+
+    <!-- Debug Log Container -->
+    <div id="debugLogsContainer" class="glass-card hidden" style="margin-top:10px; text-align:left; max-height:150px; overflow-y:auto; font-family:monospace; font-size:0.65rem; color:var(--text-muted); white-space:pre-wrap; border-color:rgba(255,255,255,0.05); padding:10px;">
+      <div style="font-weight:bold; color:var(--accent-cyan); margin-bottom:5px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:3px;">
+        Debug Log (double-click footer to close)
+      </div>
+      <div id="debugLogsList"></div>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
